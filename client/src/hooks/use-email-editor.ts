@@ -120,9 +120,52 @@ export function useEmailEditor() {
   const [currentDevice, setCurrentDevice] = useState<DeviceType>(DEVICES[0]);
   const [zoom, setZoom] = useState(100);
 
+  // Undo/Redo functionality
+  const [history, setHistory] = useState<EmailTemplate[]>([]);
+  const [historyIndex, setHistoryIndex] = useState(-1);
+
+  // Add to history whenever template changes (debounced)
+  const addToHistory = useCallback((template: EmailTemplate) => {
+    setHistory(prev => {
+      const newHistory = prev.slice(0, historyIndex + 1);
+      newHistory.push({ ...template });
+      if (newHistory.length > 50) { // Keep max 50 history items
+        newHistory.shift();
+        setHistoryIndex(prev => prev - 1);
+        return newHistory;
+      }
+      setHistoryIndex(newHistory.length - 1);
+      return newHistory;
+    });
+  }, [historyIndex]);
+
+  const undo = useCallback(() => {
+    if (historyIndex > 0) {
+      const previousTemplate = history[historyIndex - 1];
+      setCurrentTemplate(previousTemplate);
+      setHistoryIndex(historyIndex - 1);
+    }
+  }, [history, historyIndex]);
+
+  const redo = useCallback(() => {
+    if (historyIndex < history.length - 1) {
+      const nextTemplate = history[historyIndex + 1];
+      setCurrentTemplate(nextTemplate);
+      setHistoryIndex(historyIndex + 1);
+    }
+  }, [history, historyIndex]);
+
+  const canUndo = historyIndex > 0;
+  const canRedo = historyIndex < history.length - 1;
+
   const updateTemplate = useCallback((updates: Partial<EmailTemplate>) => {
-    setCurrentTemplate(prev => ({ ...prev, ...updates }));
-  }, []);
+    setCurrentTemplate(prev => {
+      const newTemplate = { ...prev, ...updates };
+      // Add to history for undo/redo
+      setTimeout(() => addToHistory(newTemplate), 0);
+      return newTemplate;
+    });
+  }, [addToHistory]);
 
   const addComponent = useCallback((component: EmailComponent, index?: number) => {
     setCurrentTemplate(prev => {
@@ -132,9 +175,12 @@ export function useEmailEditor() {
       } else {
         newContent.push(component);
       }
-      return { ...prev, content: newContent };
+      const newTemplate = { ...prev, content: newContent };
+      // Add to history for undo/redo
+      setTimeout(() => addToHistory(newTemplate), 0);
+      return newTemplate;
     });
-  }, []);
+  }, [addToHistory]);
 
   const addComponentAtPosition = useCallback((component: EmailComponent, targetId?: string, position: 'before' | 'after' = 'after') => {
     setCurrentTemplate(prev => {
@@ -171,9 +217,12 @@ export function useEmailEditor() {
         });
       };
 
-      return { ...prev, content: updateComponentRecursive(prev.content) };
+      const newTemplate = { ...prev, content: updateComponentRecursive(prev.content) };
+      // Add to history for undo/redo
+      setTimeout(() => addToHistory(newTemplate), 0);
+      return newTemplate;
     });
-  }, []);
+  }, [addToHistory]);
 
   const removeComponent = useCallback((id: string) => {
     setCurrentTemplate(prev => {
@@ -262,5 +311,9 @@ export function useEmailEditor() {
     setCurrentDevice,
     setZoom,
     setCurrentTemplate,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
   };
 }

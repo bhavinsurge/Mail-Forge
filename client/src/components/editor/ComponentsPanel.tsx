@@ -32,16 +32,8 @@ function DraggableComponent({ component, emailEditor }: DraggableComponentProps)
   const [{ isDragging }, drag] = useDrag({
     type: 'component',
     item: { type: component.id, defaultProps: component.defaultProps },
-    end: (item, monitor) => {
-      if (monitor.didDrop()) {
-        const newComponent = {
-          id: `${component.id}-${Date.now()}`,
-          type: component.id,
-          props: component.defaultProps,
-        };
-        emailEditor.addComponent(newComponent);
-      }
-    },
+    // Remove the end handler to prevent duplicate component creation
+    // The drop zones will handle component creation
     collect: (monitor) => ({
       isDragging: monitor.isDragging(),
     }),

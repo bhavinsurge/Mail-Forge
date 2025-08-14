@@ -15,6 +15,7 @@ export function TopToolbar({ emailEditor, onShowTemplates }: TopToolbarProps) {
   const { toast } = useToast();
   const createTemplate = useCreateTemplate();
   const updateTemplate = useUpdateTemplate();
+  const { undo, redo, canUndo, canRedo } = emailEditor;
 
   const handleSave = async () => {
     try {
@@ -91,11 +92,23 @@ export function TopToolbar({ emailEditor, onShowTemplates }: TopToolbarProps) {
             <i className="fas fa-save mr-1"></i>
             Save
           </Button>
-          <Button variant="ghost" size="sm" data-testid="button-undo">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            onClick={undo} 
+            disabled={!canUndo}
+            data-testid="button-undo"
+          >
             <i className="fas fa-undo mr-1"></i>
             Undo
           </Button>
-          <Button variant="ghost" size="sm" data-testid="button-redo">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            onClick={redo} 
+            disabled={!canRedo}
+            data-testid="button-redo"
+          >
             <i className="fas fa-redo mr-1"></i>
             Redo
           </Button>
