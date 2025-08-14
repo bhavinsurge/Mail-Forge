@@ -7,6 +7,13 @@ const CURRENT_USER_ID = 'demo-user-123'; // In real app, get from auth context
 export function useTemplates() {
   return useQuery({
     queryKey: ['/api/templates', { userId: CURRENT_USER_ID }],
+    queryFn: async () => {
+      const response = await fetch(`/api/templates?userId=${CURRENT_USER_ID}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch templates');
+      }
+      return response.json();
+    },
   });
 }
 
@@ -62,6 +69,13 @@ export function useDeleteTemplate() {
 export function useMergeFields() {
   return useQuery({
     queryKey: ['/api/merge-fields', { userId: CURRENT_USER_ID }],
+    queryFn: async () => {
+      const response = await fetch(`/api/merge-fields?userId=${CURRENT_USER_ID}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch merge fields');
+      }
+      return response.json();
+    },
   });
 }
 

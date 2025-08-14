@@ -44,7 +44,7 @@ export async function validateAMPEmail(content: string): Promise<AMPValidationRe
   }
 
   // Check CSS size (approximate)
-  const ampCustomMatch = content.match(/<style amp-custom>(.*?)<\/style>/s);
+  const ampCustomMatch = content.match(/<style amp-custom>([\s\S]*?)<\/style>/);
   if (ampCustomMatch && ampCustomMatch[1].length > 75000) {
     errors.push('AMP custom CSS exceeds 75KB limit');
   }

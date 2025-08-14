@@ -1,6 +1,7 @@
 import { useDrop } from 'react-dnd';
 import { useEmailEditor } from '@/hooks/use-email-editor';
 import { EmailComponent } from '../email/EmailComponent';
+import { DropZone } from './DropZone';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 
@@ -13,7 +14,13 @@ export function EmailCanvas({ emailEditor }: EmailCanvasProps) {
 
   const [{ isOver }, drop] = useDrop({
     accept: 'component',
-    drop: () => ({ dropZone: 'canvas' }),
+    drop: (item: { type: string }) => {
+      // Only add to end if canvas is empty or no specific drop zone was targeted
+      if (currentTemplate.content.length === 0) {
+        emailEditor.addComponentByType(item.type);
+      }
+      return { dropZone: 'canvas' };
+    },
     collect: (monitor) => ({
       isOver: monitor.isOver(),
     }),
@@ -60,17 +67,34 @@ export function EmailCanvas({ emailEditor }: EmailCanvasProps) {
                   <p>Drag components here to build your email</p>
                 </div>
               ) : (
-                currentTemplate.content.map((component) => (
-                  <EmailComponent
-                    key={component.id}
-                    component={component}
-                    emailEditor={emailEditor}
-                  />
-                ))
+                <>
+                  {currentTemplate.content.map((component, index) => (
+                    <div key={component.id}>
+                      {/* Drop zone before each component */}
+                      <DropZone 
+                        position="before" 
+                        targetId={component.id}
+                        emailEditor={emailEditor}
+                      />
+                      <EmailComponent
+                        component={component}
+                        emailEditor={emailEditor}
+                      />
+                      {/* Drop zone after last component */}
+                      {index === currentTemplate.content.length - 1 && (
+                        <DropZone 
+                          position="after" 
+                          targetId={component.id}
+                          emailEditor={emailEditor}
+                        />
+                      )}
+                    </div>
+                  ))}
+                </>
               )}
               
-              {/* Drop Zone Indicator */}
-              {isOver && (
+              {/* Fallback drop zone when empty */}
+              {currentTemplate.content.length === 0 && isOver && (
                 <div className="p-8 border-2 border-dashed border-primary-300 bg-primary-50 rounded-lg text-center text-primary-600">
                   <i className="fas fa-plus-circle text-2xl mb-2"></i>
                   <p>Drop component here to add it to your email</p>

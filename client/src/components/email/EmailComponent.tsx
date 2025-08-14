@@ -11,6 +11,9 @@ import { AMPAccordionComponent } from './components/AMPAccordionComponent';
 import { AMPFormComponent } from './components/AMPFormComponent';
 import { TimerComponent } from './components/TimerComponent';
 import { CarouselComponent } from './components/CarouselComponent';
+import { MenuComponent } from './components/MenuComponent';
+import { BannerComponent } from './components/BannerComponent';
+import { VideoComponent } from './components/VideoComponent';
 
 interface EmailComponentProps {
   component: any;
@@ -48,29 +51,41 @@ export function EmailComponent({ component, emailEditor }: EmailComponentProps) 
   };
 
   const ComponentRenderer = () => {
+    const commonProps = {
+      isSelected,
+      onClick: handleClick,
+      ...component.props
+    };
+
     switch (component.type) {
       case 'text':
-        return <TextComponent {...component.props} />;
+        return <TextComponent {...commonProps} />;
       case 'image':
-        return <ImageComponent {...component.props} />;
+        return <ImageComponent {...commonProps} />;
       case 'button':
-        return <ButtonComponent {...component.props} />;
+        return <ButtonComponent {...commonProps} />;
       case 'spacer':
-        return <SpacerComponent {...component.props} />;
+        return <SpacerComponent {...commonProps} />;
       case 'divider':
-        return <DividerComponent {...component.props} />;
+        return <DividerComponent {...commonProps} />;
       case 'columns':
-        return <ColumnsComponent {...component.props} />;
+        return <ColumnsComponent {...commonProps} />;
+      case 'menu':
+        return <MenuComponent {...commonProps} />;
+      case 'banner':
+        return <BannerComponent {...commonProps} />;
+      case 'video':
+        return <VideoComponent {...commonProps} />;
       case 'social':
-        return <SocialComponent {...component.props} />;
+        return <SocialComponent {...commonProps} />;
       case 'amp-accordion':
-        return <AMPAccordionComponent {...component.props} />;
+        return <AMPAccordionComponent {...commonProps} />;
       case 'amp-form':
-        return <AMPFormComponent {...component.props} />;
+        return <AMPFormComponent {...commonProps} />;
       case 'timer':
-        return <TimerComponent {...component.props} />;
+        return <TimerComponent {...commonProps} />;
       case 'carousel':
-        return <CarouselComponent {...component.props} />;
+        return <CarouselComponent {...commonProps} />;
       default:
         return (
           <div className="p-4 bg-slate-100 text-slate-600 text-center">

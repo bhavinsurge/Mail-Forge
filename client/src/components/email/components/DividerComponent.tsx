@@ -1,18 +1,28 @@
 interface DividerComponentProps {
   color?: string;
   thickness?: string;
+  width?: string;
   margin?: string;
+  isSelected?: boolean;
+  onClick?: () => void;
 }
 
 export function DividerComponent({ 
   color = '#e2e8f0', 
   thickness = '1px',
-  margin = '20px 0'
+  width = '100%',
+  margin = '20px 0',
+  isSelected = false,
+  onClick
 }: DividerComponentProps) {
   return (
     <div 
-      className="px-4"
+      className={`cursor-pointer transition-all duration-200 hover:bg-blue-50 px-4 ${
+        isSelected ? 'ring-2 ring-blue-500 bg-blue-50' : ''
+      }`}
       style={{ margin }}
+      onClick={onClick}
+      data-testid="divider-component"
     >
       <hr 
         style={{ 
@@ -20,9 +30,9 @@ export function DividerComponent({
           borderWidth: thickness,
           borderStyle: 'solid',
           borderTop: 'none',
-          margin: 0
+          margin: 0,
+          width
         }}
-        data-testid="divider-component"
       />
     </div>
   );

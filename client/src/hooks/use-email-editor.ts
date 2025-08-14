@@ -1,6 +1,106 @@
 import { useState, useCallback } from 'react';
 import { EmailComponent, EmailTemplate, DeviceType } from '@/types/email';
 
+// Helper function to create components by type
+const createComponentByType = (type: string): EmailComponent => {
+  const baseComponent = {
+    id: `${type}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    type: type as any,
+    props: {},
+  };
+
+  switch (type) {
+    case 'text':
+      return {
+        ...baseComponent,
+        props: { content: 'Your text here', fontSize: '16px', color: '#000000' },
+      };
+    case 'button':
+      return {
+        ...baseComponent,
+        props: { 
+          text: 'Click Here', 
+          url: '#', 
+          backgroundColor: '#2563EB', 
+          color: '#ffffff',
+          padding: '12px 24px',
+          borderRadius: '6px'
+        },
+      };
+    case 'image':
+      return {
+        ...baseComponent,
+        props: { 
+          src: 'https://via.placeholder.com/600x300', 
+          alt: 'Image', 
+          width: '100%', 
+          height: 'auto' 
+        },
+      };
+    case 'spacer':
+      return {
+        ...baseComponent,
+        props: { height: '20px', backgroundColor: 'transparent' },
+      };
+    case 'divider':
+      return {
+        ...baseComponent,
+        props: { thickness: '1px', color: '#e2e8f0', width: '100%' },
+      };
+    case 'columns':
+      return {
+        ...baseComponent,
+        props: { columns: 2, gap: '16px' },
+        children: [],
+      };
+    case 'menu':
+      return {
+        ...baseComponent,
+        props: { 
+          layout: 'horizontal',
+          backgroundColor: '#f8f9fa',
+          textColor: '#333333',
+          items: [
+            { text: 'Home', url: '#' },
+            { text: 'About', url: '#' },
+            { text: 'Contact', url: '#' }
+          ]
+        },
+      };
+    case 'banner':
+      return {
+        ...baseComponent,
+        props: { 
+          title: 'Special Offer',
+          subtitle: 'Limited time only',
+          backgroundColor: '#f59e0b',
+          textColor: '#ffffff'
+        },
+      };
+    case 'video':
+      return {
+        ...baseComponent,
+        props: { 
+          src: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+          title: 'Video',
+          width: '100%',
+          height: '315px'
+        },
+      };
+    case 'social':
+      return {
+        ...baseComponent,
+        props: { 
+          platforms: ['facebook', 'twitter', 'instagram'],
+          size: 'medium',
+          style: 'rounded'
+        },
+      };
+    default:
+      return baseComponent;
+  }
+};
+
 const DEVICES: DeviceType[] = [
   { id: 'desktop', name: 'Desktop', icon: 'fas fa-desktop', width: 600, className: 'max-w-2xl' },
   { id: 'tablet', name: 'Tablet', icon: 'fas fa-tablet-alt', width: 480, className: 'max-w-lg' },
@@ -27,11 +127,32 @@ export function useEmailEditor() {
   const addComponent = useCallback((component: EmailComponent, index?: number) => {
     setCurrentTemplate(prev => {
       const newContent = [...prev.content];
-      if (index !== undefined) {
+      if (index !== undefined && index >= 0 && index <= newContent.length) {
         newContent.splice(index, 0, component);
       } else {
         newContent.push(component);
       }
+      return { ...prev, content: newContent };
+    });
+  }, []);
+
+  const addComponentAtPosition = useCallback((component: EmailComponent, targetId?: string, position: 'before' | 'after' = 'after') => {
+    setCurrentTemplate(prev => {
+      const newContent = [...prev.content];
+      
+      if (!targetId) {
+        newContent.push(component);
+        return { ...prev, content: newContent };
+      }
+
+      const targetIndex = newContent.findIndex(c => c.id === targetId);
+      if (targetIndex !== -1) {
+        const insertIndex = position === 'before' ? targetIndex : targetIndex + 1;
+        newContent.splice(insertIndex, 0, component);
+      } else {
+        newContent.push(component);
+      }
+      
       return { ...prev, content: newContent };
     });
   }, []);
@@ -118,6 +239,11 @@ export function useEmailEditor() {
     });
   }, []);
 
+  const addComponentByType = useCallback((type: string, index?: number) => {
+    const component = createComponentByType(type);
+    addComponent(component, index);
+  }, [addComponent]);
+
   return {
     currentTemplate,
     selectedComponent,
@@ -126,6 +252,8 @@ export function useEmailEditor() {
     devices: DEVICES,
     updateTemplate,
     addComponent,
+    addComponentAtPosition,
+    addComponentByType,
     updateComponent,
     removeComponent,
     duplicateComponent,

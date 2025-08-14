@@ -7,22 +7,20 @@ import { useTemplates } from '@/hooks/use-templates';
 import { ComponentType } from '@/types/email';
 
 const COMPONENT_TYPES: ComponentType[] = [
-  { id: 'text', name: 'Text', icon: 'fas fa-font', category: 'basic', defaultProps: { content: 'Your text here', fontSize: '16px', color: '#000000' } },
-  { id: 'image', name: 'Image', icon: 'fas fa-image', category: 'basic', defaultProps: { src: '', alt: '', width: '100%' } },
-  { id: 'button', name: 'Button', icon: 'fas fa-mouse-pointer', category: 'basic', defaultProps: { text: 'Click here', url: '#', backgroundColor: '#2563EB', color: '#ffffff' } },
-  { id: 'spacer', name: 'Spacer', icon: 'fas fa-arrows-alt-v', category: 'basic', defaultProps: { height: '20px' } },
-  { id: 'divider', name: 'Divider', icon: 'fas fa-minus', category: 'basic', defaultProps: { color: '#e2e8f0', thickness: '1px' } },
-  { id: 'columns', name: 'Columns', icon: 'fas fa-th', category: 'basic', defaultProps: { columns: 2, gap: '16px' } },
-  { id: 'menu', name: 'Menu', icon: 'fas fa-bars', category: 'interactive', defaultProps: { items: [] } },
-  { id: 'html', name: 'HTML', icon: 'fas fa-code', category: 'interactive', defaultProps: { content: '<p>Custom HTML</p>' } },
-  { id: 'banner', name: 'Banner', icon: 'fas fa-flag', category: 'interactive', defaultProps: { text: 'Banner text', backgroundColor: '#f1f5f9' } },
-  { id: 'video', name: 'Video', icon: 'fas fa-play', category: 'interactive', defaultProps: { url: '', poster: '' } },
-  { id: 'social', name: 'Social', icon: 'fab fa-facebook', category: 'social', defaultProps: { platforms: ['facebook', 'twitter', 'instagram'] } },
-  { id: 'share', name: 'Share', icon: 'fas fa-share', category: 'social', defaultProps: { platforms: ['facebook', 'twitter', 'linkedin'] } },
-  { id: 'amp-accordion', name: 'Accordion', icon: 'fas fa-list', category: 'amp', defaultProps: { items: [] } },
-  { id: 'amp-form', name: 'Form', icon: 'fas fa-wpforms', category: 'amp', defaultProps: { fields: [] } },
-  { id: 'timer', name: 'Timer', icon: 'fas fa-clock', category: 'amp', defaultProps: { endDate: '' } },
-  { id: 'carousel', name: 'Carousel', icon: 'fas fa-images', category: 'amp', defaultProps: { images: [] } },
+  { id: 'text', name: 'Text', icon: 'fas fa-font', category: 'basic', defaultProps: { content: 'Your text here', fontSize: '16px', color: '#000000', textAlign: 'left', fontWeight: 'normal', margin: '10px 0' } },
+  { id: 'image', name: 'Image', icon: 'fas fa-image', category: 'basic', defaultProps: { src: '', alt: '', width: '100%', height: 'auto', margin: '10px 0' } },
+  { id: 'button', name: 'Button', icon: 'fas fa-mouse-pointer', category: 'basic', defaultProps: { text: 'Click here', url: '#', backgroundColor: '#2563EB', color: '#ffffff', borderRadius: '6px', padding: '12px 24px', margin: '10px 0' } },
+  { id: 'spacer', name: 'Spacer', icon: 'fas fa-arrows-alt-v', category: 'basic', defaultProps: { height: '20px', backgroundColor: 'transparent', margin: '0' } },
+  { id: 'divider', name: 'Divider', icon: 'fas fa-minus', category: 'basic', defaultProps: { color: '#e2e8f0', thickness: '1px', width: '100%', margin: '20px 0' } },
+  { id: 'columns', name: 'Columns', icon: 'fas fa-th', category: 'basic', defaultProps: { columns: 2, gap: '16px', margin: '10px 0' } },
+  { id: 'menu', name: 'Menu', icon: 'fas fa-bars', category: 'interactive', defaultProps: { items: [{ text: 'Home', url: '#' }, { text: 'About', url: '#' }, { text: 'Contact', url: '#' }], layout: 'horizontal', backgroundColor: '#f8f9fa', textColor: '#333333', margin: '10px 0' } },
+  { id: 'banner', name: 'Banner', icon: 'fas fa-flag', category: 'interactive', defaultProps: { text: 'Important announcement!', backgroundColor: '#3b82f6', color: '#ffffff', padding: '16px', textAlign: 'center', margin: '10px 0' } },
+  { id: 'video', name: 'Video', icon: 'fas fa-play', category: 'interactive', defaultProps: { url: '', poster: '', width: '100%', height: '315px', margin: '10px 0' } },
+  { id: 'social', name: 'Social', icon: 'fab fa-facebook', category: 'social', defaultProps: { platforms: ['facebook', 'twitter', 'instagram'], size: '40px', spacing: '10px', margin: '10px 0' } },
+  { id: 'amp-accordion', name: 'Accordion', icon: 'fas fa-list', category: 'amp', defaultProps: { items: [{ title: 'Section 1', content: 'Content for section 1' }, { title: 'Section 2', content: 'Content for section 2' }], margin: '10px 0' } },
+  { id: 'amp-form', name: 'Form', icon: 'fas fa-wpforms', category: 'amp', defaultProps: { fields: [{ type: 'email', label: 'Email', name: 'email', required: true }, { type: 'text', label: 'Name', name: 'name', required: true }], submitText: 'Subscribe', action: '/api/submit', margin: '10px 0' } },
+  { id: 'timer', name: 'Timer', icon: 'fas fa-clock', category: 'amp', defaultProps: { endDate: '2024-12-31T23:59:59', title: 'Limited Time Offer!', backgroundColor: '#1f2937', textColor: '#ffffff', margin: '10px 0' } },
+  { id: 'carousel', name: 'Carousel', icon: 'fas fa-images', category: 'amp', defaultProps: { images: [{ src: 'https://via.placeholder.com/400x200', alt: 'Slide 1', caption: 'First slide' }, { src: 'https://via.placeholder.com/400x200', alt: 'Slide 2', caption: 'Second slide' }], autoplay: false, margin: '10px 0' } },
 ];
 
 interface DraggableComponentProps {
