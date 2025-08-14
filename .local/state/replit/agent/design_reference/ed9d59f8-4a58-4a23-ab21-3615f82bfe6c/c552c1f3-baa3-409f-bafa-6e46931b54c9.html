@@ -1,0 +1,656 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Email Editor - Stripo-like Interface</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    primary: {
+                        500: '#2563EB',
+                        600: '#1D4ED8',
+                        700: '#1E40AF'
+                    }
+                },
+                fontFamily: {
+                    sans: ['Inter', 'system-ui', 'sans-serif']
+                }
+            }
+        }
+    };
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        .drag-handle {
+            cursor: grab;
+        }
+        
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+        
+        .component-hover:hover {
+            border-color: #2563EB;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+        }
+        
+        .canvas-area {
+            background: linear-gradient(90deg, rgba(226, 232, 240, 0.5) 1px, transparent 1px),
+                        linear-gradient(rgba(226, 232, 240, 0.5) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        
+        .email-preview {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans">
+    <!-- @COMPONENT: EmailEditorLayout -->
+    <div class="h-screen flex flex-col">
+        <!-- Top Toolbar -->
+        <!-- @COMPONENT: TopToolbar -->
+        <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm">
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary-500 rounded flex items-center justify-center">
+                        <i class="fas fa-envelope text-white text-sm"></i>
+                    </div>
+                    <span class="font-semibold text-slate-800">Email Builder Pro</span>
+                </div>
+                
+                <div class="flex items-center space-x-2 text-sm">
+                    <button data-event="click:saveTemplate" class="px-3 py-1.5 bg-primary-500 text-white rounded hover:bg-primary-600 transition-colors">
+                        <i class="fas fa-save mr-1"></i>
+                        Save
+                    </button>
+                    <button class="px-3 py-1.5 text-slate-600 hover:text-slate-800 transition-colors">
+                        <i class="fas fa-undo mr-1"></i>
+                        Undo
+                    </button>
+                    <button class="px-3 py-1.5 text-slate-600 hover:text-slate-800 transition-colors">
+                        <i class="fas fa-redo mr-1"></i>
+                        Redo
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <div class="flex items-center bg-slate-100 rounded-lg p-1">
+                    <button data-implementation="Switch to desktop preview" class="px-3 py-1.5 bg-white text-slate-700 rounded shadow-sm text-sm font-medium">
+                        <i class="fas fa-desktop mr-1"></i>
+                        Desktop
+                    </button>
+                    <button class="px-3 py-1.5 text-slate-600 text-sm">
+                        <i class="fas fa-tablet-alt mr-1"></i>
+                        Tablet
+                    </button>
+                    <button class="px-3 py-1.5 text-slate-600 text-sm">
+                        <i class="fas fa-mobile-alt mr-1"></i>
+                        Mobile
+                    </button>
+                </div>
+
+                <div class="border-l border-slate-200 pl-3 flex items-center space-x-2">
+                    <button data-event="click:previewEmail" class="px-3 py-1.5 text-slate-600 hover:text-slate-800 transition-colors">
+                        <i class="fas fa-eye mr-1"></i>
+                        Preview
+                    </button>
+                    <button data-event="click:exportEmail" class="px-3 py-1.5 text-slate-600 hover:text-slate-800 transition-colors">
+                        <i class="fas fa-download mr-1"></i>
+                        Export
+                    </button>
+                </div>
+            </div>
+        </header>
+        <!-- @END_COMPONENT: TopToolbar -->
+
+        <!-- Main Editor Layout -->
+        <div class="flex-1 flex overflow-hidden">
+            <!-- Left Sidebar - Components -->
+            <!-- @COMPONENT: ComponentsPanel -->
+            <aside class="w-80 bg-white border-r border-slate-200 flex flex-col">
+                <div class="p-4 border-b border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-semibold text-slate-800">Components</h2>
+                        <button class="text-slate-400 hover:text-slate-600">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <input type="text" placeholder="Search components..." class="w-full mt-2 px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                </div>
+
+                <div class="flex-1 overflow-y-auto">
+                    <!-- Basic Components -->
+                    <div class="p-4">
+                        <h3 class="font-medium text-slate-700 mb-3 flex items-center">
+                            <i class="fas fa-cube mr-2 text-primary-500"></i>
+                            Basic
+                        </h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div data-mock="true" class="drag-handle component-hover p-3 border border-slate-200 rounded-lg cursor-pointer text-center hover:border-primary-500 transition-colors">
+                                <i class="fas fa-font text-slate-600 mb-1"></i>
+                                <div class="text-xs text-slate-600">Text</div>
+                            </div>
+                            <div data-mock="true" class="drag-handle component-hover p-3 border border-slate-200 rounded-lg cursor-pointer text-center hover:border-primary-500 transition-colors">
+                                <i class="fas fa-image text-slate-600 mb-1"></i>
+                                <div class="text-xs text-slate-600">Image</div>
+                            </div>
+                            <div data-mock="true" class="drag-handle component-hover p-3 border border-slate-200 rounded-lg cursor-pointer text-center hover:border-primary-500 transition-colors">
+                                <i class="fas fa-mouse-pointer text-slate-600 mb-1"></i>
+                                <div class="text-xs text-slate-600">Button</div>
+                            </div>
+                            <div data-mock="true" class="drag-handle component-hover p-3 border border-slate-200 rounded-lg cursor-pointer text-center hover:border-primary-500 transition-colors">
+                                <i class="fas fa-arrows-alt-v text-slate-600 mb-1"></i>
+                                <div class="text-xs text-slate-600">Spacer</div>
+                            </div>
+                            <div data-mock="true" class="drag-handle component-hover p-3 border border-slate-200 rounded-lg cursor-pointer text-center hover:border-primary-500 transition-colors">
+                                <i class="fas fa-minus text-slate-600 mb-1"></i>
+                                <div class="text-xs text-slate-600">Divider</div>
+                            </div>
+                            <div data-mock="true" class="drag-handle component-hover p-3 border border-slate-200 rounded-lg cursor-pointer text-center hover:border-primary-500 transition-colors">
+                                <i class="fas fa-th text-slate-600 mb-1"></i>
+                                <div class="text-xs text-slate-600">Columns</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Components -->
+                    <div class="p-4 border-t border-slate-100">
+                        <h3 class="font-medium text-slate-700 mb-3 flex items-center">
+                            <i class="fas fa-mouse-pointer mr-2 text-primary-500"></i>
+                            Interactive
+                        </h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div data-mock="true" class="drag-handle component-hover p-3 border border-slate-200 rounded-lg cursor-pointer text-center hover:border-primary-500 transition-colors">
+                                <i class="fas fa-bars text-slate-600 mb-1"></i>
+                                <div class="text-xs text-slate-600">Menu</div>
+                            </div>
+                            <div data-mock="true" class="drag-handle component-hover p-3 border border-slate-200 rounded-lg cursor-pointer text-center hover:border-primary-500 transition-colors">
+                                <i class="fas fa-code text-slate-600 mb-1"></i>
+                                <div class="text-xs text-slate-600">HTML</div>
+                            </div>
+                            <div data-mock="true" class="drag-handle component-hover p-3 border border-slate-200 rounded-lg cursor-pointer text-center hover:border-primary-500 transition-colors">
+                                <i class="fas fa-flag text-slate-600 mb-1"></i>
+                                <div class="text-xs text-slate-600">Banner</div>
+                            </div>
+                            <div data-mock="true" class="drag-handle component-hover p-3 border border-slate-200 rounded-lg cursor-pointer text-center hover:border-primary-500 transition-colors">
+                                <i class="fas fa-play text-slate-600 mb-1"></i>
+                                <div class="text-xs text-slate-600">Video</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Social Components -->
+                    <div class="p-4 border-t border-slate-100">
+                        <h3 class="font-medium text-slate-700 mb-3 flex items-center">
+                            <i class="fas fa-share-alt mr-2 text-primary-500"></i>
+                            Social
+                        </h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div data-mock="true" class="drag-handle component-hover p-3 border border-slate-200 rounded-lg cursor-pointer text-center hover:border-primary-500 transition-colors">
+                                <i class="fab fa-facebook text-slate-600 mb-1"></i>
+                                <div class="text-xs text-slate-600">Social</div>
+                            </div>
+                            <div data-mock="true" class="drag-handle component-hover p-3 border border-slate-200 rounded-lg cursor-pointer text-center hover:border-primary-500 transition-colors">
+                                <i class="fas fa-share text-slate-600 mb-1"></i>
+                                <div class="text-xs text-slate-600">Share</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AMP Components -->
+                    <div class="p-4 border-t border-slate-100">
+                        <h3 class="font-medium text-slate-700 mb-3 flex items-center">
+                            <i class="fas fa-bolt mr-2 text-amber-500"></i>
+                            AMP
+                        </h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div data-mock="true" class="drag-handle component-hover p-3 border border-slate-200 rounded-lg cursor-pointer text-center hover:border-primary-500 transition-colors">
+                                <i class="fas fa-list text-slate-600 mb-1"></i>
+                                <div class="text-xs text-slate-600">Accordion</div>
+                            </div>
+                            <div data-mock="true" class="drag-handle component-hover p-3 border border-slate-200 rounded-lg cursor-pointer text-center hover:border-primary-500 transition-colors">
+                                <i class="fas fa-wpforms text-slate-600 mb-1"></i>
+                                <div class="text-xs text-slate-600">Form</div>
+                            </div>
+                            <div data-mock="true" class="drag-handle component-hover p-3 border border-slate-200 rounded-lg cursor-pointer text-center hover:border-primary-500 transition-colors">
+                                <i class="fas fa-clock text-slate-600 mb-1"></i>
+                                <div class="text-xs text-slate-600">Timer</div>
+                            </div>
+                            <div data-mock="true" class="drag-handle component-hover p-3 border border-slate-200 rounded-lg cursor-pointer text-center hover:border-primary-500 transition-colors">
+                                <i class="fas fa-images text-slate-600 mb-1"></i>
+                                <div class="text-xs text-slate-600">Carousel</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Templates -->
+                    <div class="p-4 border-t border-slate-100">
+                        <h3 class="font-medium text-slate-700 mb-3 flex items-center">
+                            <i class="fas fa-layer-group mr-2 text-primary-500"></i>
+                            Templates
+                        </h3>
+                        <div class="space-y-2">
+                            <div data-mock="true" class="p-2 border border-slate-200 rounded cursor-pointer hover:border-primary-500 transition-colors">
+                                <div class="text-sm font-medium" data-bind="template.name">Newsletter Template</div>
+                                <div class="text-xs text-slate-500">Last modified 2 hours ago</div>
+                            </div>
+                            <div data-mock="true" class="p-2 border border-slate-200 rounded cursor-pointer hover:border-primary-500 transition-colors">
+                                <div class="text-sm font-medium" data-bind="template.name">Welcome Email</div>
+                                <div class="text-xs text-slate-500">Last modified 1 day ago</div>
+                            </div>
+                        </div>
+                        <button class="w-full mt-3 px-3 py-2 text-sm text-primary-500 border border-primary-200 rounded-lg hover:bg-primary-50 transition-colors">
+                            <i class="fas fa-plus mr-1"></i>
+                            New Template
+                        </button>
+                    </div>
+                </div>
+            </aside>
+            <!-- @END_COMPONENT: ComponentsPanel -->
+
+            <!-- Main Canvas Area -->
+            <!-- @COMPONENT: EmailCanvas -->
+            <main class="flex-1 flex flex-col bg-slate-100 canvas-area">
+                <div class="flex-1 p-6 overflow-auto">
+                    <div class="max-w-2xl mx-auto">
+                        <!-- Email Preview Container -->
+                        <div class="email-preview bg-white rounded-lg overflow-hidden" data-implementation="Main email canvas with drag and drop functionality">
+                            <!-- Email Header -->
+                            <div class="bg-slate-800 px-6 py-4 flex items-center justify-between">
+                                <div class="text-white">
+                                    <div class="text-sm font-medium" data-bind="email.subject">Welcome to Our Newsletter!</div>
+                                    <div class="text-xs text-slate-300" data-bind="email.preheader">Stay updated with our latest news and offers</div>
+                                </div>
+                                <div class="text-slate-400">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </div>
+                            </div>
+
+                            <!-- Email Content Area -->
+                            <div class="min-h-96" data-implementation="Drag and drop email content area">
+                                <!-- Sample Email Content -->
+                                <div data-mock="true" class="p-8 text-center border-b border-dashed border-slate-200">
+                                    <!-- Logo placeholder with merge tag -->
+                                    <img src="https://images.unsplash.com/photo-1560472354-b33ff0c44a43?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&h=60" alt="Company Logo" class="mx-auto mb-6">
+                                    
+                                    <!-- Header with merge tag -->
+                                    <h1 class="text-3xl font-bold text-slate-800 mb-4">
+                                        Hello <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded" data-bind="user.firstName">{{firstName}}</span>!
+                                    </h1>
+                                    
+                                    <p class="text-slate-600 text-lg">Welcome to our community of innovators and creators.</p>
+                                </div>
+
+                                <div data-mock="true" class="p-8 border-b border-dashed border-slate-200">
+                                    <div class="grid grid-cols-2 gap-6">
+                                        <!-- A modern office workspace with computers and plants -->
+                                        <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=250" alt="Modern office workspace" class="rounded-lg">
+                                        <div>
+                                            <h2 class="text-xl font-semibold text-slate-800 mb-3">Get Started Today</h2>
+                                            <p class="text-slate-600 mb-4">Join thousands of professionals who are already using our platform to streamline their workflow.</p>
+                                            <button class="bg-primary-500 text-white px-6 py-3 rounded-lg hover:bg-primary-600 transition-colors">
+                                                Start Free Trial
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div data-mock="true" class="p-8 bg-slate-50">
+                                    <div class="text-center">
+                                        <h3 class="text-lg font-medium text-slate-800 mb-4">Follow us on social media</h3>
+                                        <div class="flex justify-center space-x-4">
+                                            <a href="#" class="w-10 h-10 bg-blue-500 text-white rounded-full flex items-center justify-center hover:bg-blue-600 transition-colors">
+                                                <i class="fab fa-facebook-f"></i>
+                                            </a>
+                                            <a href="#" class="w-10 h-10 bg-blue-400 text-white rounded-full flex items-center justify-center hover:bg-blue-500 transition-colors">
+                                                <i class="fab fa-twitter"></i>
+                                            </a>
+                                            <a href="#" class="w-10 h-10 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 transition-colors">
+                                                <i class="fab fa-instagram"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Drop Zone Indicator -->
+                        <div class="mt-4 p-8 border-2 border-dashed border-slate-300 rounded-lg text-center text-slate-500 hidden" id="dropZone">
+                            <i class="fas fa-plus-circle text-2xl mb-2"></i>
+                            <p>Drop components here to add them to your email</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom toolbar for zoom and device switching -->
+                <div class="bg-white border-t border-slate-200 px-6 py-3 flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <span class="text-sm text-slate-600">Zoom:</span>
+                        <div class="flex items-center space-x-2">
+                            <button class="text-slate-600 hover:text-slate-800">
+                                <i class="fas fa-search-minus"></i>
+                            </button>
+                            <span class="text-sm font-medium px-2">100%</span>
+                            <button class="text-slate-600 hover:text-slate-800">
+                                <i class="fas fa-search-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2 text-sm text-slate-600">
+                            <i class="fas fa-eye"></i>
+                            <span>600px × 800px</span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <!-- @END_COMPONENT: EmailCanvas -->
+
+            <!-- Right Sidebar - Properties -->
+            <!-- @COMPONENT: PropertiesPanel -->
+            <aside class="w-80 bg-white border-l border-slate-200 flex flex-col">
+                <div class="p-4 border-b border-slate-200">
+                    <h2 class="font-semibold text-slate-800">Properties</h2>
+                    <p class="text-sm text-slate-500">Configure selected component</p>
+                </div>
+
+                <div class="flex-1 overflow-y-auto">
+                    <!-- General Settings -->
+                    <div class="p-4">
+                        <h3 class="font-medium text-slate-700 mb-3">General</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Email Subject</label>
+                                <input type="text" value="Welcome to Our Newsletter!" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Preheader Text</label>
+                                <textarea class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent" rows="3">Stay updated with our latest news and offers</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Content Settings -->
+                    <div class="p-4 border-t border-slate-100">
+                        <h3 class="font-medium text-slate-700 mb-3">Content</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Text Content</label>
+                                <div class="border border-slate-200 rounded-lg">
+                                    <div class="flex items-center space-x-1 p-2 border-b border-slate-200 bg-slate-50">
+                                        <button class="p-1 text-slate-600 hover:bg-slate-200 rounded">
+                                            <i class="fas fa-bold text-sm"></i>
+                                        </button>
+                                        <button class="p-1 text-slate-600 hover:bg-slate-200 rounded">
+                                            <i class="fas fa-italic text-sm"></i>
+                                        </button>
+                                        <button class="p-1 text-slate-600 hover:bg-slate-200 rounded">
+                                            <i class="fas fa-underline text-sm"></i>
+                                        </button>
+                                        <div class="border-l border-slate-300 mx-1 h-4"></div>
+                                        <button class="p-1 text-slate-600 hover:bg-slate-200 rounded">
+                                            <i class="fas fa-link text-sm"></i>
+                                        </button>
+                                    </div>
+                                    <textarea class="w-full p-3 border-0 focus:ring-0" rows="4" placeholder="Enter your content here...">Welcome to our community of innovators and creators.</textarea>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-2">Merge Tags</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button data-implementation="Insert merge tag" class="p-2 text-xs bg-blue-50 text-blue-700 border border-blue-200 rounded hover:bg-blue-100 transition-colors">
+                                        {{firstName}}
+                                    </button>
+                                    <button data-implementation="Insert merge tag" class="p-2 text-xs bg-blue-50 text-blue-700 border border-blue-200 rounded hover:bg-blue-100 transition-colors">
+                                        {{lastName}}
+                                    </button>
+                                    <button data-implementation="Insert merge tag" class="p-2 text-xs bg-blue-50 text-blue-700 border border-blue-200 rounded hover:bg-blue-100 transition-colors">
+                                        {{email}}
+                                    </button>
+                                    <button data-implementation="Insert merge tag" class="p-2 text-xs bg-blue-50 text-blue-700 border border-blue-200 rounded hover:bg-blue-100 transition-colors">
+                                        {{company}}
+                                    </button>
+                                </div>
+                                <button class="w-full mt-2 p-2 text-xs text-primary-500 border border-primary-200 rounded hover:bg-primary-50 transition-colors">
+                                    <i class="fas fa-plus mr-1"></i>
+                                    Add Custom Tag
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Styling Settings -->
+                    <div class="p-4 border-t border-slate-100">
+                        <h3 class="font-medium text-slate-700 mb-3">Styling</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Font Size</label>
+                                <select class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                                    <option>16px</option>
+                                    <option>18px</option>
+                                    <option>20px</option>
+                                    <option>24px</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-2">Colors</label>
+                                <div class="grid grid-cols-4 gap-2">
+                                    <div class="w-8 h-8 bg-slate-800 rounded cursor-pointer border-2 border-transparent hover:border-slate-400"></div>
+                                    <div class="w-8 h-8 bg-primary-500 rounded cursor-pointer border-2 border-transparent hover:border-slate-400"></div>
+                                    <div class="w-8 h-8 bg-green-500 rounded cursor-pointer border-2 border-transparent hover:border-slate-400"></div>
+                                    <div class="w-8 h-8 bg-red-500 rounded cursor-pointer border-2 border-transparent hover:border-slate-400"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Padding</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="number" placeholder="Top" class="px-3 py-2 border border-slate-200 rounded focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                                    <input type="number" placeholder="Bottom" class="px-3 py-2 border border-slate-200 rounded focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AMP Settings -->
+                    <div class="p-4 border-t border-slate-100">
+                        <h3 class="font-medium text-slate-700 mb-3 flex items-center">
+                            <i class="fas fa-bolt mr-2 text-amber-500"></i>
+                            AMP Settings
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center">
+                                <input type="checkbox" id="ampEnabled" class="rounded border-slate-300 text-primary-500 focus:ring-primary-500">
+                                <label for="ampEnabled" class="ml-2 text-sm text-slate-700">Enable AMP Email</label>
+                            </div>
+                            <div class="text-xs text-slate-500 bg-amber-50 border border-amber-200 rounded p-2">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                AMP emails provide interactive experiences but require validation
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="p-4 border-t border-slate-200 bg-slate-50">
+                        <div class="space-y-2">
+                            <button data-event="click:saveTemplate" class="w-full px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors">
+                                <i class="fas fa-save mr-2"></i>
+                                Save Template
+                            </button>
+                            <button data-event="click:duplicateElement" class="w-full px-4 py-2 text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-100 transition-colors">
+                                <i class="fas fa-copy mr-2"></i>
+                                Duplicate Element
+                            </button>
+                            <button data-event="click:deleteElement" class="w-full px-4 py-2 text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors">
+                                <i class="fas fa-trash mr-2"></i>
+                                Delete Element
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+            <!-- @END_COMPONENT: PropertiesPanel -->
+        </div>
+    </div>
+    <!-- @END_COMPONENT: EmailEditorLayout -->
+
+    <!-- Template Management Modal -->
+    <!-- @COMPONENT: TemplateModal [hidden by default] -->
+    <div id="templateModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden" data-implementation="Template CRUD operations modal">
+        <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full m-4">
+            <div class="flex items-center justify-between p-6 border-b border-slate-200">
+                <h2 class="text-xl font-semibold text-slate-800">Template Manager</h2>
+                <button class="text-slate-400 hover:text-slate-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="p-6">
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-medium text-slate-700">My Templates</h3>
+                        <button class="px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors">
+                            <i class="fas fa-plus mr-2"></i>
+                            New Template
+                        </button>
+                    </div>
+
+                    <div class="space-y-3 max-h-64 overflow-y-auto">
+                        <!-- @MAP: templates.map(template => ( -->
+                        <div data-mock="true" class="flex items-center justify-between p-4 border border-slate-200 rounded-lg hover:border-primary-200 transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <!-- Email template preview thumbnail -->
+                                <img src="https://images.unsplash.com/photo-1557804506-669a67965ba0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=60&h=40" alt="Template preview" class="w-12 h-8 object-cover rounded">
+                                <div>
+                                    <div class="font-medium text-slate-800" data-bind="template.name">Newsletter Template</div>
+                                    <div class="text-sm text-slate-500">Created 3 days ago</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button data-event="click:editTemplate" class="p-2 text-slate-600 hover:text-primary-500 transition-colors">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button data-event="click:duplicateTemplate" class="p-2 text-slate-600 hover:text-green-500 transition-colors">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                                <button data-event="click:deleteTemplate" class="p-2 text-slate-600 hover:text-red-500 transition-colors">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div data-mock="true" class="flex items-center justify-between p-4 border border-slate-200 rounded-lg hover:border-primary-200 transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <!-- Welcome email template thumbnail -->
+                                <img src="https://images.unsplash.com/photo-1611224923853-80b023f02d71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=60&h=40" alt="Template preview" class="w-12 h-8 object-cover rounded">
+                                <div>
+                                    <div class="font-medium text-slate-800" data-bind="template.name">Welcome Email</div>
+                                    <div class="text-sm text-slate-500">Created 1 week ago</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button data-event="click:editTemplate" class="p-2 text-slate-600 hover:text-primary-500 transition-colors">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button data-event="click:duplicateTemplate" class="p-2 text-slate-600 hover:text-green-500 transition-colors">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                                <button data-event="click:deleteTemplate" class="p-2 text-slate-600 hover:text-red-500 transition-colors">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-200">
+                    <button class="px-4 py-2 text-slate-600 hover:text-slate-800 transition-colors">Cancel</button>
+                    <button class="px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors">Select Template</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: TemplateModal -->
+
+    <script>
+        // TODO: Implement drag and drop functionality
+        // TODO: Implement template CRUD operations with PostgreSQL/Prisma
+        // TODO: Implement merge tag insertion and live preview
+        // TODO: Implement AMP email validation
+        // TODO: Implement device responsive preview switching
+        // TODO: Implement rich text editing functionality
+        // TODO: Implement export functionality (HTML, AMP, plain text)
+        
+        (function() {
+            // Basic UI interactions for demonstration
+            document.addEventListener('DOMContentLoaded', function() {
+                // Device preview switching
+                const deviceButtons = document.querySelectorAll('[data-implementation*="Switch to"]');
+                deviceButtons.forEach(button => {
+                    button.addEventListener('click', function() {
+                        // Remove active state from all buttons
+                        deviceButtons.forEach(btn => {
+                            btn.classList.remove('bg-white', 'shadow-sm');
+                            btn.classList.add('text-slate-600');
+                        });
+                        // Add active state to clicked button
+                        this.classList.add('bg-white', 'shadow-sm');
+                        this.classList.remove('text-slate-600');
+                    });
+                });
+
+                // Component hover effects
+                const components = document.querySelectorAll('.drag-handle');
+                components.forEach(component => {
+                    component.addEventListener('mouseenter', function() {
+                        this.style.transform = 'translateY(-2px)';
+                        this.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.1)';
+                    });
+                    
+                    component.addEventListener('mouseleave', function() {
+                        this.style.transform = 'translateY(0)';
+                        this.style.boxShadow = '';
+                    });
+                });
+
+                // Merge tag insertion simulation
+                const mergeTagButtons = document.querySelectorAll('[data-implementation="Insert merge tag"]');
+                mergeTagButtons.forEach(button => {
+                    button.addEventListener('click', function() {
+                        const tagText = this.textContent.trim();
+                        console.log('Inserting merge tag:', tagText);
+                        // TODO: Insert merge tag into selected text element
+                    });
+                });
+
+                // Modal handling
+                const templateModal = document.getElementById('templateModal');
+                if (templateModal) {
+                    // Show modal on template button click
+                    document.addEventListener('click', function(e) {
+                        if (e.target.textContent && e.target.textContent.includes('Template')) {
+                            templateModal.classList.remove('hidden');
+                        }
+                        
+                        // Hide modal on close button or outside click
+                        if (e.target.classList.contains('fa-times') || e.target === templateModal) {
+                            templateModal.classList.add('hidden');
+                        }
+                    });
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

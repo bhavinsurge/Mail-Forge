@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Editor - Professional Email Template Builder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif']
+                    },
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#64748b',
+                        accent: '#0ea5e9'
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .drag-placeholder { 
+            border: 2px dashed #cbd5e1; 
+            background: #f1f5f9; 
+            opacity: 0.7; 
+        }
+        .component-hover:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); 
+        }
+        .email-canvas { 
+            min-height: 600px; 
+            background: linear-gradient(45deg, #f8fafc 25%, transparent 25%), 
+                        linear-gradient(-45deg, #f8fafc 25%, transparent 25%), 
+                        linear-gradient(45deg, transparent 75%, #f8fafc 75%), 
+                        linear-gradient(-45deg, transparent 75%, #f8fafc 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 h-screen overflow-hidden">
+    <!-- @COMPONENT: EmailEditor [main application container] -->
+    
+    <!-- Header -->
+    <!-- @COMPONENT: Header [top navigation and actions] -->
+    <header class="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-6 shadow-sm">
+        <div class="flex items-center space-x-4">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-envelope text-primary text-xl"></i>
+                <h1 class="text-xl font-semibold text-gray-900">Email Editor</h1>
+            </div>
+            <div class="h-6 w-px bg-gray-300"></div>
+            <span class="text-sm text-gray-600" data-bind="template.name">Untitled Template</span>
+        </div>
+        
+        <div class="flex items-center space-x-3">
+            <!-- Template Actions -->
+            <button class="px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 rounded-md transition-colors" data-event="click:saveTemplate">
+                <i class="fas fa-save mr-1"></i> Save
+            </button>
+            <button class="px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 rounded-md transition-colors" data-event="click:previewEmail">
+                <i class="fas fa-eye mr-1"></i> Preview
+            </button>
+            <button class="px-3 py-1.5 text-sm bg-primary text-white hover:bg-blue-700 rounded-md transition-colors" data-event="click:exportTemplate">
+                <i class="fas fa-download mr-1"></i> Export
+            </button>
+            
+            <!-- User Menu -->
+            <div class="flex items-center space-x-2 ml-4 pl-4 border-l border-gray-300">
+                <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-sm font-medium">
+                    <span data-bind="user.initials">JD</span>
+                </div>
+                <span class="text-sm text-gray-700 hidden sm:block" data-bind="user.name">John Doe</span>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <div class="flex h-[calc(100vh-4rem)]">
+        <!-- Left Sidebar - Components & Templates -->
+        <!-- @COMPONENT: ComponentSidebar [drag and drop component library] -->
+        <div class="w-80 bg-white border-r border-gray-200 flex flex-col">
+            <!-- Sidebar Header -->
+            <div class="p-4 border-b border-gray-200">
+                <div class="flex space-x-1 bg-gray-100 rounded-lg p-1">
+                    <button class="flex-1 px-3 py-1.5 text-sm bg-white rounded-md shadow-sm text-gray-900 font-medium">
+                        Components
+                    </button>
+                    <button class="flex-1 px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900 transition-colors" data-event="click:showTemplates">
+                        Templates
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <div class="p-4 border-b border-gray-200">
+                <div class="relative">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>
+                    <input type="text" placeholder="Search components..." class="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                </div>
+            </div>
+
+            <!-- Component Categories -->
+            <div class="flex-1 overflow-y-auto">
+                <!-- Basic Components -->
+                <div class="p-4">
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Basic Components</h3>
+                    <div class="space-y-2">
+                        <!-- @MAP: basicComponents.map(component => ( -->
+                        <div class="component-hover p-3 border border-gray-200 rounded-lg cursor-move transition-all duration-200" data-component="text" draggable="true">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-font text-gray-600"></i>
+                                <div>
+                                    <div class="text-sm font-medium text-gray-900">Text Block</div>
+                                    <div class="text-xs text-gray-500">Rich text content</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="component-hover p-3 border border-gray-200 rounded-lg cursor-move transition-all duration-200" data-component="image" draggable="true">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-image text-gray-600"></i>
+                                <div>
+                                    <div class="text-sm font-medium text-gray-900">Image</div>
+                                    <div class="text-xs text-gray-500">Responsive image block</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="component-hover p-3 border border-gray-200 rounded-lg cursor-move transition-all duration-200" data-component="button" draggable="true">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-hand-pointer text-gray-600"></i>
+                                <div>
+                                    <div class="text-sm font-medium text-gray-900">Button</div>
+                                    <div class="text-xs text-gray-500">Call-to-action button</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="component-hover p-3 border border-gray-200 rounded-lg cursor-move transition-all duration-200" data-component="divider" draggable="true">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-minus text-gray-600"></i>
+                                <div>
+                                    <div class="text-sm font-medium text-gray-900">Divider</div>
+                                    <div class="text-xs text-gray-500">Section separator</div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+
+                <!-- Layout Components -->
+                <div class="p-4 border-t border-gray-100">
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Layout</h3>
+                    <div class="space-y-2">
+                        <div class="component-hover p-3 border border-gray-200 rounded-lg cursor-move transition-all duration-200" data-component="columns" draggable="true">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-columns text-gray-600"></i>
+                                <div>
+                                    <div class="text-sm font-medium text-gray-900">Columns</div>
+                                    <div class="text-xs text-gray-500">Multi-column layout</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="component-hover p-3 border border-gray-200 rounded-lg cursor-move transition-all duration-200" data-component="spacer" draggable="true">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-arrows-alt-v text-gray-600"></i>
+                                <div>
+                                    <div class="text-sm font-medium text-gray-900">Spacer</div>
+                                    <div class="text-xs text-gray-500">Vertical spacing</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Advanced Components -->
+                <div class="p-4 border-t border-gray-100">
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Advanced</h3>
+                    <div class="space-y-2">
+                        <div class="component-hover p-3 border border-gray-200 rounded-lg cursor-move transition-all duration-200" data-component="social" draggable="true">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-share-alt text-gray-600"></i>
+                                <div>
+                                    <div class="text-sm font-medium text-gray-900">Social Icons</div>
+                                    <div class="text-xs text-gray-500">Social media links</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="component-hover p-3 border border-gray-200 rounded-lg cursor-move transition-all duration-200" data-component="amp" draggable="true">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-bolt text-gray-600"></i>
+                                <div>
+                                    <div class="text-sm font-medium text-gray-900">AMP Component</div>
+                                    <div class="text-xs text-gray-500">Interactive AMP element</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ComponentSidebar -->
+
+        <!-- Main Canvas Area -->
+        <!-- @COMPONENT: EmailCanvas [main email editing area] -->
+        <div class="flex-1 flex flex-col bg-gray-100">
+            <!-- Canvas Toolbar -->
+            <div class="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <button class="p-2 hover:bg-gray-100 rounded-md transition-colors" data-event="click:undo">
+                            <i class="fas fa-undo text-gray-600"></i>
+                        </button>
+                        <button class="p-2 hover:bg-gray-100 rounded-md transition-colors" data-event="click:redo">
+                            <i class="fas fa-redo text-gray-600"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="h-4 w-px bg-gray-300"></div>
+                    
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm text-gray-600">Zoom:</span>
+                        <select class="text-sm border border-gray-300 rounded px-2 py-1">
+                            <option>100%</option>
+                            <option>75%</option>
+                            <option>50%</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-2">
+                    <button class="px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 rounded-md transition-colors" data-event="click:toggleMergeTags">
+                        <i class="fas fa-tags mr-1"></i> Merge Tags
+                    </button>
+                    <button class="px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 rounded-md transition-colors" data-event="click:togglePreview">
+                        <i class="fas fa-mobile-alt mr-1"></i> Preview
+                    </button>
+                </div>
+            </div>
+
+            <!-- Canvas -->
+            <div class="flex-1 p-6 overflow-auto email-canvas">
+                <div class="max-w-2xl mx-auto">
+                    <!-- Email Container -->
+                    <!-- @FUNCTIONALITY: This area should support drag and drop functionality for email components -->
+                    <div class="bg-white shadow-lg rounded-lg min-h-[600px] p-0 overflow-hidden" data-drop-zone="email-content">
+                        <!-- Email Header -->
+                        <div class="bg-primary text-white p-6 text-center" data-component-instance="header">
+                            <h1 class="text-2xl font-bold mb-2" data-bind="email.subject">Welcome to Our Newsletter!</h1>
+                            <p class="opacity-90" data-merge-tag="{{user.first_name}}">Hi {{first_name}},</p>
+                        </div>
+
+                        <!-- Drop Zones with Sample Content -->
+                        <div class="p-6 space-y-6">
+                            <!-- Text Component -->
+                            <div class="border-2 border-dashed border-transparent hover:border-primary transition-colors cursor-pointer p-4 rounded" data-component-instance="text-1">
+                                <p class="text-gray-700 leading-relaxed">
+                                    Thank you for subscribing to our newsletter. We're excited to share the latest updates, 
+                                    exclusive offers, and valuable insights with you. 
+                                    <span class="bg-yellow-100 px-1 rounded" data-merge-tag="{{company.name}}">{{company_name}}</span> 
+                                    is committed to delivering quality content directly to your inbox.
+                                </p>
+                            </div>
+
+                            <!-- Image Component -->
+                            <div class="border-2 border-dashed border-transparent hover:border-primary transition-colors cursor-pointer rounded overflow-hidden" data-component-instance="image-1">
+                                <!-- A modern workspace with laptop, coffee, and notebooks on a wooden desk -->
+                                <img src="https://pixabay.com/get/gc6835c0b7f2f0cf6380a5a4fed4387ed288b4d656eaf5fc0babaaa113ad65946d0ab7c151cd2b41a8469f6901b07614c256c0d1705aa740a3f1a43f5009cf9ef_1280.jpg" alt="Modern workspace" class="w-full h-48 object-cover">
+                            </div>
+
+                            <!-- Button Component -->
+                            <div class="border-2 border-dashed border-transparent hover:border-primary transition-colors cursor-pointer p-4 rounded text-center" data-component-instance="button-1">
+                                <button class="bg-primary text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors">
+                                    Get Started Today
+                                </button>
+                            </div>
+
+                            <!-- Drop Zone Placeholder -->
+                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center text-gray-500 drag-placeholder">
+                                <i class="fas fa-plus text-2xl mb-2"></i>
+                                <p>Drag components here to build your email</p>
+                            </div>
+                        </div>
+
+                        <!-- Email Footer -->
+                        <div class="bg-gray-50 p-6 text-center border-t" data-component-instance="footer">
+                            <div class="space-y-2 text-sm text-gray-600">
+                                <p>Follow us on social media</p>
+                                <div class="flex justify-center space-x-4">
+                                    <a href="#" class="text-gray-400 hover:text-primary"><i class="fab fa-facebook"></i></a>
+                                    <a href="#" class="text-gray-400 hover:text-primary"><i class="fab fa-twitter"></i></a>
+                                    <a href="#" class="text-gray-400 hover:text-primary"><i class="fab fa-linkedin"></i></a>
+                                </div>
+                                <p class="text-xs">
+                                    © 2024 <span data-merge-tag="{{company.name}}">Your Company</span>. All rights reserved.
+                                </p>
+                                <p class="text-xs">
+                                    <a href="#" class="text-primary">Unsubscribe</a> | 
+                                    <a href="#" class="text-primary">Update Preferences</a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: EmailCanvas -->
+
+        <!-- Right Sidebar - Properties & Settings -->
+        <!-- @COMPONENT: PropertiesSidebar [component properties and settings] -->
+        <div class="w-80 bg-white border-l border-gray-200 flex flex-col">
+            <!-- Properties Header -->
+            <div class="p-4 border-b border-gray-200">
+                <h2 class="text-lg font-semibold text-gray-900">Properties</h2>
+                <p class="text-sm text-gray-500" data-bind="selectedComponent.type">Text Block selected</p>
+            </div>
+
+            <!-- Properties Panel -->
+            <div class="flex-1 overflow-y-auto">
+                <!-- Content Settings -->
+                <div class="p-4 border-b border-gray-100">
+                    <h3 class="text-sm font-semibold text-gray-900 mb-3">Content</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Text Content</label>
+                            <textarea class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm resize-none h-20" data-bind="component.content">Thank you for subscribing to our newsletter...</textarea>
+                        </div>
+                        <button class="w-full px-3 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-md transition-colors flex items-center justify-center" data-event="click:insertMergeTag">
+                            <i class="fas fa-tags mr-1"></i> Insert Merge Tag
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Style Settings -->
+                <div class="p-4 border-b border-gray-100">
+                    <h3 class="text-sm font-semibold text-gray-900 mb-3">Style</h3>
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Font Size</label>
+                                <select class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm">
+                                    <option>14px</option>
+                                    <option>16px</option>
+                                    <option>18px</option>
+                                    <option>20px</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Text Color</label>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-8 h-8 bg-gray-700 rounded border-2 border-gray-300 cursor-pointer"></div>
+                                    <span class="text-xs text-gray-600">#374151</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Text Alignment</label>
+                            <div class="flex space-x-1">
+                                <button class="flex-1 px-2 py-1 border border-gray-300 rounded-l-md hover:bg-gray-50"><i class="fas fa-align-left text-xs"></i></button>
+                                <button class="flex-1 px-2 py-1 border-t border-b border-gray-300 hover:bg-gray-50"><i class="fas fa-align-center text-xs"></i></button>
+                                <button class="flex-1 px-2 py-1 border border-gray-300 rounded-r-md hover:bg-gray-50"><i class="fas fa-align-right text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Spacing Settings -->
+                <div class="p-4 border-b border-gray-100">
+                    <h3 class="text-sm font-semibold text-gray-900 mb-3">Spacing</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Padding</label>
+                            <input type="number" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm" value="16" min="0">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Margin</label>
+                            <input type="number" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm" value="8" min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AMP Settings -->
+                <div class="p-4 border-b border-gray-100">
+                    <h3 class="text-sm font-semibold text-gray-900 mb-3">AMP Email</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="rounded border-gray-300 text-primary focus:ring-primary">
+                            <span class="ml-2 text-sm text-gray-700">Enable AMP version</span>
+                        </label>
+                        <button class="w-full px-3 py-2 text-sm bg-accent text-white hover:bg-sky-600 rounded-md transition-colors" data-event="click:validateAMP">
+                            <i class="fas fa-check-circle mr-1"></i> Validate AMP
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="p-4">
+                    <div class="space-y-2">
+                        <button class="w-full px-3 py-2 text-sm bg-red-50 text-red-700 hover:bg-red-100 rounded-md transition-colors" data-event="click:deleteComponent">
+                            <i class="fas fa-trash mr-1"></i> Delete Component
+                        </button>
+                        <button class="w-full px-3 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-md transition-colors" data-event="click:duplicateComponent">
+                            <i class="fas fa-copy mr-1"></i> Duplicate
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: PropertiesSidebar -->
+    </div>
+
+    <!-- Merge Tag Selector Modal -->
+    <!-- @COMPONENT: MergeTagModal [modal for selecting merge tags] -->
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden" data-modal="merge-tags">
+        <div class="bg-white rounded-lg shadow-xl w-96 max-h-96 flex flex-col">
+            <div class="p-4 border-b border-gray-200 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-900">Insert Merge Tag</h3>
+                <button class="text-gray-400 hover:text-gray-600" data-event="click:closeMergeTagModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="p-4 border-b border-gray-200">
+                <input type="text" placeholder="Search merge tags..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+            </div>
+            
+            <div class="flex-1 overflow-y-auto p-4">
+                <div class="space-y-2">
+                    <!-- @MAP: mergeTags.map(tag => ( -->
+                    <div class="p-2 hover:bg-gray-50 rounded cursor-pointer border border-gray-200" data-merge-tag="first_name">
+                        <div class="font-medium text-sm">{{first_name}}</div>
+                        <div class="text-xs text-gray-600">User's first name</div>
+                    </div>
+                    <div class="p-2 hover:bg-gray-50 rounded cursor-pointer border border-gray-200" data-merge-tag="last_name">
+                        <div class="font-medium text-sm">{{last_name}}</div>
+                        <div class="text-xs text-gray-600">User's last name</div>
+                    </div>
+                    <div class="p-2 hover:bg-gray-50 rounded cursor-pointer border border-gray-200" data-merge-tag="email">
+                        <div class="font-medium text-sm">{{email}}</div>
+                        <div class="text-xs text-gray-600">User's email address</div>
+                    </div>
+                    <div class="p-2 hover:bg-gray-50 rounded cursor-pointer border border-gray-200" data-merge-tag="company_name">
+                        <div class="font-medium text-sm">{{company_name}}</div>
+                        <div class="text-xs text-gray-600">Company name</div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: MergeTagModal -->
+
+    <!-- Template Management Modal -->
+    <!-- @COMPONENT: TemplateModal [modal for CRUD operations on templates] -->
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden" data-modal="templates">
+        <div class="bg-white rounded-lg shadow-xl w-4xl max-h-[80vh] flex flex-col">
+            <div class="p-6 border-b border-gray-200 flex items-center justify-between">
+                <h3 class="text-xl font-semibold text-gray-900">Template Manager</h3>
+                <button class="text-gray-400 hover:text-gray-600" data-event="click:closeTemplateModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <input type="text" placeholder="Search templates..." class="px-3 py-2 border border-gray-300 rounded-lg text-sm w-64">
+                        <select class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                            <option>All Categories</option>
+                            <option>Newsletter</option>
+                            <option>Promotional</option>
+                            <option>Transactional</option>
+                        </select>
+                    </div>
+                    <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 transition-colors" data-event="click:createNewTemplate">
+                        <i class="fas fa-plus mr-2"></i> New Template
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto p-6">
+                <div class="grid grid-cols-3 gap-6">
+                    <!-- @MAP: templates.map(template => ( -->
+                    <div class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+                        <!-- A clean email template preview with newsletter layout -->
+                        <img src="https://images.unsplash.com/photo-1586953208448-b95a79798f07?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" alt="Email template preview" class="w-full h-32 object-cover">
+                        <div class="p-4">
+                            <h4 class="font-semibold text-gray-900 mb-1" data-bind="template.name">Newsletter Template</h4>
+                            <p class="text-sm text-gray-600 mb-3" data-bind="template.description">Modern newsletter design with header and footer</p>
+                            <div class="flex items-center justify-between text-xs text-gray-500 mb-3">
+                                <span data-bind="template.updated_at">Updated 2 days ago</span>
+                                <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded">Newsletter</span>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="flex-1 px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 rounded transition-colors" data-event="click:editTemplate">
+                                    Edit
+                                </button>
+                                <button class="px-3 py-1.5 text-sm text-gray-600 hover:text-red-600 transition-colors" data-event="click:deleteTemplate">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: TemplateModal -->
+
+    <!-- @END_COMPONENT: EmailEditor -->
+
+    <script>
+        // TODO: Implement drag and drop functionality using React DnD
+        // TODO: Implement template CRUD operations with Prisma
+        // TODO: Implement merge tag system and email personalization
+        // TODO: Implement AMP email validation and export
+        // TODO: Implement real-time preview functionality
+        
+        (function() {
+            // Basic interaction handlers for demo purposes
+            const modal = {
+                show: function(selector) {
+                    document.querySelector(`[data-modal="${selector}"]`).classList.remove('hidden');
+                },
+                hide: function(selector) {
+                    document.querySelector(`[data-modal="${selector}"]`).classList.add('hidden');
+                }
+            };
+
+            // Demo interaction handlers
+            document.addEventListener('click', function(e) {
+                const target = e.target.closest('[data-event]');
+                if (!target) return;
+
+                const event = target.dataset.event;
+                
+                if (event === 'click:toggleMergeTags') {
+                    modal.show('merge-tags');
+                } else if (event === 'click:closeMergeTagModal') {
+                    modal.hide('merge-tags');
+                } else if (event === 'click:showTemplates') {
+                    modal.show('templates');
+                } else if (event === 'click:closeTemplateModal') {
+                    modal.hide('templates');
+                }
+            });
+
+            // Close modals on background click
+            document.addEventListener('click', function(e) {
+                if (e.target.matches('[data-modal]')) {
+                    e.target.classList.add('hidden');
+                }
+            });
+
+            // Demo drag and drop visual feedback
+            document.addEventListener('dragstart', function(e) {
+                if (e.target.matches('[draggable="true"]')) {
+                    e.target.style.opacity = '0.5';
+                }
+            });
+
+            document.addEventListener('dragend', function(e) {
+                if (e.target.matches('[draggable="true"]')) {
+                    e.target.style.opacity = '1';
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
