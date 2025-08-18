@@ -7,6 +7,17 @@ The application follows a full-stack architecture with a React frontend and Expr
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
+Project Goal: Build a complete Stripo-like email editor with ALL premium features including:
+- Real-time collaboration and co-editing
+- Advanced interactive components (AMP support)
+- Template library with 1600+ professional templates
+- Custom fonts and brand kit generator
+- Advanced testing and preview across 90+ email clients
+- Team management with role-based permissions
+- Version history and revision tracking
+- Smart blocks and module library
+- Stock image integration
+- Advanced export options and ESP integrations
 
 # System Architecture
 

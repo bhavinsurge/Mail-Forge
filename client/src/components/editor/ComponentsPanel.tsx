@@ -21,6 +21,13 @@ const COMPONENT_TYPES: ComponentType[] = [
   { id: 'amp-form', name: 'Form', icon: 'fas fa-wpforms', category: 'amp', defaultProps: { fields: [{ type: 'email', label: 'Email', name: 'email', required: true }, { type: 'text', label: 'Name', name: 'name', required: true }], submitText: 'Subscribe', action: '/api/submit', margin: '10px 0' } },
   { id: 'timer', name: 'Timer', icon: 'fas fa-clock', category: 'amp', defaultProps: { endDate: '2024-12-31T23:59:59', title: 'Limited Time Offer!', backgroundColor: '#1f2937', textColor: '#ffffff', margin: '10px 0' } },
   { id: 'carousel', name: 'Carousel', icon: 'fas fa-images', category: 'amp', defaultProps: { images: [{ src: 'https://via.placeholder.com/400x200', alt: 'Slide 1', caption: 'First slide' }, { src: 'https://via.placeholder.com/400x200', alt: 'Slide 2', caption: 'Second slide' }], autoplay: false, margin: '10px 0' } },
+  
+  // Premium Components (Stripo-like)
+  { id: 'countdown', name: 'Countdown', icon: 'fas fa-stopwatch', category: 'premium', defaultProps: { targetDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), layout: 'horizontal', showDays: true, showHours: true, showMinutes: true, showSeconds: true, backgroundColor: '#ffffff', textColor: '#333333', numberColor: '#3b82f6', borderRadius: 8, fontSize: 16, margin: '10px 0' } },
+  { id: 'product-card', name: 'Product Card', icon: 'fas fa-shopping-cart', category: 'premium', defaultProps: { productName: 'Premium Product', productImage: 'https://via.placeholder.com/300x200/3b82f6/ffffff?text=Product', originalPrice: '99.99', salePrice: '79.99', currency: '$', ctaText: 'Shop Now', ctaUrl: '#', backgroundColor: '#ffffff', borderRadius: 12, showBadge: true, badgeText: 'SALE', showRating: true, rating: 4.5, margin: '10px 0' } },
+  { id: 'testimonial', name: 'Testimonial', icon: 'fas fa-quote-left', category: 'premium', defaultProps: { testimonialText: 'This product has completely transformed our workflow. The results speak for themselves!', authorName: 'John Smith', authorTitle: 'CEO', authorCompany: 'Tech Solutions Inc.', authorImage: 'https://via.placeholder.com/60x60/3b82f6/ffffff?text=JS', backgroundColor: '#f8fafc', textColor: '#1f2937', layout: 'center', showRating: true, rating: 5, margin: '10px 0' } },
+  { id: 'qr-code', name: 'QR Code', icon: 'fas fa-qrcode', category: 'premium', defaultProps: { url: 'https://example.com', size: 150, backgroundColor: '#ffffff', foregroundColor: '#000000', borderRadius: 8, showLabel: true, labelText: 'Scan to visit website', margin: '10px 0' } },
+  { id: 'progress-bar', name: 'Progress Bar', icon: 'fas fa-chart-line', category: 'premium', defaultProps: { progress: 75, label: 'Campaign Progress', showPercentage: true, backgroundColor: '#e5e7eb', fillColor: '#3b82f6', height: 24, borderRadius: 12, textColor: '#1f2937', fontSize: 14, animated: false, striped: false, margin: '10px 0' } },
 ];
 
 interface DraggableComponentProps {
@@ -78,6 +85,7 @@ export function ComponentsPanel({ emailEditor }: ComponentsPanelProps) {
     interactive: { name: 'Interactive', icon: 'fas fa-mouse-pointer', color: 'text-primary-500' },
     social: { name: 'Social', icon: 'fas fa-share-alt', color: 'text-primary-500' },
     amp: { name: 'AMP', icon: 'fas fa-bolt', color: 'text-amber-500' },
+    premium: { name: 'Premium', icon: 'fas fa-crown', color: 'text-purple-500' },
   };
 
   return (

@@ -9,9 +9,24 @@ import { exportToHTML, exportToAMP } from '@/utils/emailExport';
 interface TopToolbarProps {
   emailEditor: ReturnType<typeof useEmailEditor>;
   onShowTemplates: () => void;
+  onShowStockImages: () => void;
+  onShowVersionHistory: () => void;
+  onShowTeamCollaboration: () => void;
+  onShowEmailTesting: () => void;
+  onShowBrandKit: () => void;
+  onShowSmartBlocks: () => void;
 }
 
-export function TopToolbar({ emailEditor, onShowTemplates }: TopToolbarProps) {
+export function TopToolbar({ 
+  emailEditor, 
+  onShowTemplates, 
+  onShowStockImages, 
+  onShowVersionHistory, 
+  onShowTeamCollaboration, 
+  onShowEmailTesting, 
+  onShowBrandKit, 
+  onShowSmartBlocks 
+}: TopToolbarProps) {
   const { toast } = useToast();
   const createTemplate = useCreateTemplate();
   const updateTemplate = useUpdateTemplate();
@@ -122,9 +137,39 @@ export function TopToolbar({ emailEditor, onShowTemplates }: TopToolbarProps) {
 
         <div className="flex items-center space-x-2">
           <Button variant="ghost" size="sm" onClick={onShowTemplates} data-testid="button-templates">
-            <i className="fas fa-eye mr-1"></i>
+            <i className="fas fa-file-alt mr-1"></i>
             Templates
           </Button>
+          <Button variant="ghost" size="sm" onClick={onShowSmartBlocks} data-testid="button-smart-blocks">
+            <i className="fas fa-cube mr-1"></i>
+            Smart Blocks
+          </Button>
+          <Button variant="ghost" size="sm" onClick={onShowStockImages} data-testid="button-stock-images">
+            <i className="fas fa-images mr-1"></i>
+            Images
+          </Button>
+          
+          <Separator orientation="vertical" className="h-6" />
+          
+          <Button variant="ghost" size="sm" onClick={onShowBrandKit} data-testid="button-brand-kit">
+            <i className="fas fa-palette mr-1"></i>
+            Brand Kit
+          </Button>
+          <Button variant="ghost" size="sm" onClick={onShowEmailTesting} data-testid="button-email-testing">
+            <i className="fas fa-vial mr-1"></i>
+            Test Email
+          </Button>
+          <Button variant="ghost" size="sm" onClick={onShowVersionHistory} data-testid="button-version-history">
+            <i className="fas fa-history mr-1"></i>
+            History
+          </Button>
+          <Button variant="ghost" size="sm" onClick={onShowTeamCollaboration} data-testid="button-team-collaboration">
+            <i className="fas fa-users mr-1"></i>
+            Team
+          </Button>
+          
+          <Separator orientation="vertical" className="h-6" />
+          
           <Button variant="ghost" size="sm" onClick={handleExport} data-testid="button-export">
             <i className="fas fa-download mr-1"></i>
             Export

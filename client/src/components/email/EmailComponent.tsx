@@ -14,6 +14,11 @@ import { CarouselComponent } from './components/CarouselComponent';
 import { MenuComponent } from './components/MenuComponent';
 import { BannerComponent } from './components/BannerComponent';
 import { VideoComponent } from './components/VideoComponent';
+import { CountdownComponent } from './components/CountdownComponent';
+import { ProductCardComponent } from './components/ProductCardComponent';
+import { TestimonialComponent } from './components/TestimonialComponent';
+import { QRCodeComponent } from './components/QRCodeComponent';
+import { ProgressBarComponent } from './components/ProgressBarComponent';
 
 interface EmailComponentProps {
   component: any;
@@ -86,6 +91,16 @@ export function EmailComponent({ component, emailEditor }: EmailComponentProps) 
         return <TimerComponent {...commonProps} />;
       case 'carousel':
         return <CarouselComponent {...commonProps} />;
+      case 'countdown':
+        return <CountdownComponent {...commonProps} />;
+      case 'product-card':
+        return <ProductCardComponent {...commonProps} />;
+      case 'testimonial':
+        return <TestimonialComponent {...commonProps} />;
+      case 'qr-code':
+        return <QRCodeComponent {...commonProps} />;
+      case 'progress-bar':
+        return <ProgressBarComponent {...commonProps} />;
       default:
         return (
           <div className="p-4 bg-slate-100 text-slate-600 text-center">
